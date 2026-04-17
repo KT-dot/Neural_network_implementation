@@ -1,141 +1,207 @@
 # Simple Neural Network in Go
 
-This project implements a simple **Feedforward Neural Network** from scratch in Go (Golang). It demonstrates the core concepts of machine learning—such as matrix multiplication, activation functions, and backpropagation—without relying on high-level ML frameworks (like TensorFlow or PyTorch). The only external dependency is [Gonum](https://www.gonum.org/) for efficient matrix operations.
+This project builds a basic **feedforward neural network** entirely from scratch using Go (Golang). The goal is to understand the underlying mechanics of neural networks—such as matrix operations, activation functions, and backpropagation—without relying on high-level machine learning frameworks like TensorFlow or PyTorch.
 
-The network is trained on the classic **Iris flower dataset** to classify iris flowers into three species based on four measurements (sepal length, sepal width, petal length, petal width).
+The only external library used is **Gonum**, which provides efficient support for linear algebra operations.
+
+The model is trained on the well-known **Iris dataset**, where it classifies flowers into three species using four input features: sepal length, sepal width, petal length, and petal width.
+
+---
 
 ## Features
 
-- **From Scratch Implementation**: Understand the math behind neural networks.
-- **Configurable Architecture**: Easily adjust the number of input, hidden, and output neurons.
-- **Matrix Operations**: Uses `gonum/mat` for efficient linear algebra.
-- **Sigmoid Activation**: Implements the sigmoid function and its derivative.
-- **Backpropagation**: clear implementation of the gradient descent algorithm.
+* **Built from First Principles**
+  Implements the full neural network pipeline without abstraction-heavy libraries.
 
-##  Prerequisites
+* **Flexible Network Design**
+  Easily modify the number of input, hidden, and output neurons.
 
-- **Go**: Version 1.24 or later.
-- **Git**: To clone the repository.
+* **Efficient Matrix Computation**
+  Uses `gonum/mat` for handling linear algebra operations.
 
-##  Installation
+* **Sigmoid Activation Function**
+  Includes both the sigmoid function and its derivative.
 
-1.  **Clone the repository**:
-    ```bash
-    git clone https://github.com/Animish-Sharma/go-simple-neural-network.git
-    cd go-simple-neural-network
-    ```
+* **Backpropagation Training**
+  Clear implementation of gradient descent for updating weights.
 
-2.  **Install dependencies**:
-    This project uses `gonum` for matrix math.
-    ```bash
-    go mod tidy
-    ```
+---
 
-##  Usage
+## Prerequisites
 
-Run the program using the Go command line:
+* Go (version 1.24 or newer)
+* Git (for cloning the repository)
+
+---
+
+## Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Animish-Sharma/go-simple-neural-network.git
+cd go-simple-neural-network
+```
+
+### 2. Install dependencies
+
+```bash
+go mod tidy
+```
+
+---
+
+## Running the Project
+
+Execute the program using:
 
 ```bash
 go run .
 ```
 
-The program will:
-1.  Load training data from `data/train.csv`.
-2.  Train the neural network for a specified number of epochs.
-3.  Load testing data from `data/test.csv`.
-4.  Predict the species for the test data.
-5.  Calculate and print the **accuracy** of the model.
+### What happens during execution:
 
-**Expected Output:**
-```text
+1. Training data is loaded from `data/train.csv`
+2. The network is trained for a fixed number of epochs
+3. Test data is loaded from `data/test.csv`
+4. Predictions are generated
+5. Model accuracy is computed and displayed
+
+### Sample Output:
+
+```
 Accuracy = 0.97
 ```
-*(Accuracy may vary slightly due to random weight initialization)*
 
-##  Code Walkthrough & Explanation
+*Note: Accuracy may vary slightly due to random initialization of weights.*
 
-The core logic resides in `main.go`. Here is a detailed breakdown of each component and function.
+---
+
+## Code Overview
+
+All main logic is implemented in `main.go`. Below is a breakdown of the core components.
+
+---
 
 ### 1. Configuration (`neuralNetworkConfig`)
 
-This struct holds the hyperparameters for the network.
+This struct defines the hyperparameters of the model:
+
 ```go
 type neuralNetworkConfig struct {
-    inputNeurons  int     // Number of input features (4 for Iris)
-    outputNeurons int     // Number of classes (3 for Iris)
-    hiddenNeurons int     // Number of neurons in the hidden layer
-    numEpochs     int     // Number of training iterations
-    learningRate  float64 // Step size for weight updates
+    inputNeurons  int
+    outputNeurons int
+    hiddenNeurons int
+    numEpochs     int
+    learningRate  float64
 }
 ```
 
-### 2. Network Structure (`neuralNetwork`)
+---
 
-The network consists of weights (`w`) and biases (`b`) connecting the layers.
--   `wHidden`: Weights between Input and Hidden layer.
--   `bHidden`: Biases for the Hidden layer.
--   `wOut`: Weights between Hidden and Output layer.
--   `bOut`: Biases for the Output layer.
+### 2. Network Representation (`neuralNetwork`)
+
+The model stores weights and biases between layers:
+
+* `wHidden` → Input → Hidden weights
+* `bHidden` → Hidden layer biases
+* `wOut` → Hidden → Output weights
+* `bOut` → Output layer biases
+
+---
 
 ### 3. Initialization (`newNetwork`)
 
-`newNetwork` initializes the struct. Note that the actual weights are initialized randomly at the start of the `train` function to break symmetry and ensure the network learns effectively.
+Initializes the network structure.
+Weights are randomly assigned during training to break symmetry and allow learning.
 
-### 4. Training (`train`)
+---
 
-This is where the magic happens.
-1.  **Random Initialization**: Weights are filled with random float64 values.
-2.  **Epoch Loop**: The training process repeats for `config.numEpochs`.
-3.  **Backpropagation**: Inside the loop, `nn.backpropagate` is called to calculate errors and update weights.
-4.  **Model Saving**: After training, the optimized weights and biases are stored in the `neuralNetwork` struct for future predictions.
+### 4. Training Process (`train`)
+
+Training involves:
+
+* Random initialization of weights
+* Iterative learning over multiple epochs
+* Repeated calls to backpropagation
+* Storing optimized weights after training
+
+---
 
 ### 5. Backpropagation (`backpropagate`)
 
-This function performs one full iteration of **Forward Pass** followed by **Backward Pass**.
+Each training step consists of two phases:
 
-**Phase A: Forward Pass**
-Calculates the network's output based on current weights.
-1.  **Input -> Hidden**:
-    $Input_{hidden} = X \cdot W_{hidden} + b_{hidden}$
-    $Activation_{hidden} = Sigmoid(Input_{hidden})$
-2.  **Hidden -> Output**:
-    $Input_{output} = Activation_{hidden} \cdot W_{out} + b_{out}$
-    $Output = Sigmoid(Input_{output})$
+#### Forward Pass
 
-**Phase B: Backward Pass (Gradient Descent)**
-Calculates how much each weight contributed to the error and adjusts them.
-1.  **Error Calculation**: $Error = Target (Y) - Output$
-2.  **Output Gradient**: Calculates the slope of the sigmoid function at the output layer ($Error \times Sigmoid'(Output)$).
-3.  **Hidden Gradient**: Propagates the error backwards to the hidden layer using the transpose of weights ($W_{out}^T$).
-4.  **Weight Updates**:
-    -   Adjusts `wOut` and `bOut` using the Output Gradient.
-    -   Adjusts `wHidden` and `bHidden` using the Hidden Gradient.
-    -   The `learningRate` scales the size of these adjustments.
+Compute activations layer by layer:
+
+* Hidden layer:
+
+  * $Z_h = X \cdot W_h + b_h$
+  * $A_h = \sigma(Z_h)$
+
+* Output layer:
+
+  * $Z_o = A_h \cdot W_o + b_o$
+  * $A_o = \sigma(Z_o)$
+
+---
+
+#### Backward Pass
+
+Adjust weights based on error:
+
+* Error:
+
+  * $E = Y - A_o$
+
+* Compute gradients for output and hidden layers
+
+* Update weights and biases using gradient descent scaled by the learning rate
+
+---
 
 ### 6. Prediction (`predict`)
 
-Performs a **Forward Pass** only, using the trained weights to generate outputs for new, unseen data. It returns the probability distribution across the 3 classes.
+Runs a forward pass using trained weights to generate outputs for unseen data.
 
-### 7. Helper Functions
+Returns probability scores across the three classes.
 
--   `sigmoid(x)`: The activation function $f(x) = \frac{1}{1 + e^{-x}}$. It squashes values between 0 and 1.
--   `sigmoidPrime(x)`: The derivative of the sigmoid function, used for training: $f'(x) = f(x) \cdot (1 - f(x))$.
--   `makeInputandLabels(filename)`: Parses the CSV file.
-    -   First 4 columns -> Input Matrix (Features).
-    -   Last 3 columns -> Label Matrix (One-hot encoded targets, e.g., `1.0, 0.0, 0.0`).
--   `sumAlongAxis(axis, m)`: A helper to sum matrix elements, used during bias updates.
+---
 
-##  Data Format
+### 7. Utility Functions
 
-The CSV files (`train.csv`, `test.csv`) follow this format:
+* `sigmoid(x)` → activation function
+* `sigmoidPrime(x)` → derivative used in training
+* `makeInputandLabels()` → loads and parses CSV data
+* `sumAlongAxis()` → helper for bias updates
+
+---
+
+## Data Format
+
+Training and test data are stored in CSV format:
+
 ```csv
 sepal_length,sepal_width,petal_length,petal_width,setosa,virginica,versicolor
 0.08,0.66,0.0,0.04,1.0,0.0,0.0
-...
 ```
--   **Features**: Normalized values for the 4 flower measurements.
--   **Labels**: One-hot encoded (1.0 indicates membership of that class).
 
-##  Contribution
+* First 4 columns → input features
+* Last 3 columns → one-hot encoded labels
 
-Feel free to fork this repository and experiment! fast-forwarding the learning rate or changing the number of hidden neurons is a great way to see how hyperparameters affect training.
+---
+
+## Contributions
+
+Feel free to fork and experiment with the project.
+
+Some ideas to explore:
+
+* Changing the learning rate
+* Modifying the number of hidden neurons
+* Trying different activation functions
+
+These changes can help you better understand how neural networks behave under different configurations.
+
